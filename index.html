@@ -69,7 +69,12 @@
       padding: 2px 7px;
       letter-spacing: 0.08em;
     }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sync-status {
+      font-size: 11px;
+      color: #d4d4d8;
+      font-weight: 700;
+    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn-ghost {
       background: transparent;
       color: #ffffff;
@@ -108,7 +113,6 @@
       font-weight: 900;
       line-height: 1.2;
     }
-    .kpi-val.accent { color: var(--accent); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     /* Section */
@@ -279,8 +283,11 @@
         <span class="brand-bar"></span>
         <span>RUN YOUR COLOR. / YRC</span>
         <span class="brand-tag">ADMIN</span>
+        <span class="sync-status" id="sync-status">接続中...</span>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btn-refresh">再読込</button>
+        <button type="button" class="btn-ghost" id="btn-key">合言葉変更</button>
         <button type="button" class="btn-ghost" id="btn-export-csv">CSV出力</button>
         <button type="button" class="btn-ghost" id="btn-export-json">バックアップ保存</button>
         <button type="button" class="btn-ghost" id="btn-import-json">復元</button>
@@ -295,7 +302,7 @@
       <div class="kpi-card">
         <div class="kpi-label">ENTRY / 登録人数</div>
         <div class="kpi-val" id="kpi-count">0 / 15</div>
-        <div class="kpi-sub accent" id="kpi-remain" style="color:#d91c2b;font-weight:700;">残り 15 枠</div>
+        <div class="kpi-sub" id="kpi-remain" style="color:#d91c2b;font-weight:700;">残り 15 枠</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">FEE PAID / 参加費回収</div>
@@ -391,31 +398,52 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = 'yrc_20270207_runners_v1';
+      var GAS_URL = 'https://script.google.com/macros/s/AKfycbymiqm1Yj2aiozWyxxWx4COW9gDApRhS1oAooZ50aAdE8nuU7IdVZtTIXkBD1H6AwuC/exec';
+      var CACHE_KEY = 'yrc_20270207_runners_cache_v1';
+      var KEY_STORAGE = 'yrc_20270207_admin_key_v1';
       var MAX_RUNNERS = 15;
       var FEE_PER_PERSON = 4600;
 
       var runners = [];
+      var isSyncing = false;
+
+      function getAdminKey(forcePrompt) {
+        var key = sessionStorage.getItem(KEY_STORAGE) || '';
+        if (!key || forcePrompt) {
+          var entered = prompt('管理画面の合言葉を入力してください（GASのADMIN_KEY）', key || 'yrc-2027-admin');
+          if (entered !== null && entered.trim() !== '') {
+            key = entered.trim();
+            sessionStorage.setItem(KEY_STORAGE, key);
+          }
+        }
+        return key;
+      }
+
+      function setSyncStatus(text) {
+        var el = document.getElementById('sync-status');
+        if (el) el.textContent = text;
+      }
 
       function showToast(msg) {
         var el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
-        setTimeout(function () { el.classList.remove('show'); }, 2400);
+        setTimeout(function () { el.classList.remove('show'); }, 2600);
       }
 
-      function loadData() {
+      function saveCache() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(runners));
+        } catch (e) {}
+      }
+
+      function loadCache() {
+        try {
+          var raw = localStorage.getItem(CACHE_KEY);
           runners = raw ? JSON.parse(raw) : [];
         } catch (e) {
           runners = [];
         }
-      }
-
-      function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(runners));
-        render();
       }
 
       function escapeHtml(str) {
@@ -444,7 +472,7 @@
 
         var tbody = document.getElementById('roster-body');
         if (runners.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#666;padding:32px;">まだ登録メンバーがいません。上のフォームまたはLINE貼り付けから追加してください。</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#666;padding:32px;">まだ登録メンバーがいません。LPからの申込が入るか、上のフォームから追加してください。</td></tr>';
           return;
         }
 
@@ -467,6 +495,90 @@
         }).join('');
       }
 
+      function fetchFromGas(forcePrompt) {
+        var key = getAdminKey(forcePrompt);
+        if (!key) {
+          setSyncStatus('未認証');
+          return;
+        }
+        setSyncStatus('同期中...');
+        fetch(GAS_URL + '?mode=admin&key=' + encodeURIComponent(key), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok) {
+              if (d && d.error === 'UNAUTHORIZED') {
+                sessionStorage.removeItem(KEY_STORAGE);
+                setSyncStatus('合言葉エラー');
+                showToast('合言葉が一致しません');
+              } else {
+                setSyncStatus('読込エラー');
+              }
+              return;
+            }
+            runners = Array.isArray(d.runners) ? d.runners : [];
+            saveCache();
+            render();
+            setSyncStatus('シート同期済');
+          })
+          .catch(function () {
+            setSyncStatus('オフライン/キャッシュ');
+          });
+      }
+
+      function syncToGas(toastMessage) {
+        saveCache();
+        render();
+        var key = getAdminKey(false);
+        if (!key) {
+          showToast('合言葉が未設定のためローカル保存のみ');
+          return;
+        }
+        if (isSyncing) return;
+        isSyncing = true;
+        setSyncStatus('保存中...');
+
+        var payload = {
+          action: 'sync',
+          key: key,
+          runners: runners.map(function (r, idx) {
+            return {
+              id: String(r.id || (Date.now() + idx)),
+              order: idx + 1,
+              name: r.name || '',
+              kana: r.kana || '',
+              lineId: r.lineId || '',
+              note: r.note || '',
+              paid: Boolean(r.paid),
+              contacted: Boolean(r.contacted),
+              createdAt: r.createdAt || new Date().toISOString()
+            };
+          })
+        };
+
+        fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok) {
+              setSyncStatus('保存失敗');
+              showToast('シートへの保存に失敗しました');
+              return;
+            }
+            setSyncStatus('シート同期済');
+            if (toastMessage) showToast(toastMessage);
+          })
+          .catch(function () {
+            setSyncStatus('通信エラー');
+            showToast('通信エラー（端末キャッシュには保存済）');
+          })
+          .finally(function () {
+            isSyncing = false;
+          });
+      }
+
       // Parse LINE message
       document.getElementById('btn-parse').addEventListener('click', function () {
         var text = document.getElementById('paste-box').value.trim();
@@ -483,17 +595,18 @@
         var note = noteMatch ? noteMatch[1].trim().replace(/\n+/g, ' / ') : '';
 
         runners.push({
-          id: Date.now(),
+          id: String(Date.now()),
+          order: runners.length + 1,
           name: name,
           kana: kana,
           lineId: lineId,
           paid: false,
           contacted: false,
-          note: note
+          note: note,
+          createdAt: new Date().toISOString()
         });
         document.getElementById('paste-box').value = '';
-        saveData();
-        showToast(name + ' さんを追加しました');
+        syncToGas(name + ' さんを追加して同期しました');
       });
 
       document.getElementById('btn-clear-paste').addEventListener('click', function () {
@@ -506,17 +619,18 @@
         var name = document.getElementById('m-name').value.trim();
         if (!name) return;
         runners.push({
-          id: Date.now(),
+          id: String(Date.now()),
+          order: runners.length + 1,
           name: name,
           kana: document.getElementById('m-kana').value.trim(),
           lineId: document.getElementById('m-line').value.trim(),
           paid: document.getElementById('m-fee').value === 'paid',
           contacted: false,
-          note: document.getElementById('m-note').value.trim()
+          note: document.getElementById('m-note').value.trim(),
+          createdAt: new Date().toISOString()
         });
         e.target.reset();
-        saveData();
-        showToast(name + ' さんを追加しました');
+        syncToGas(name + ' さんを追加して同期しました');
       });
 
       // Table actions
@@ -530,29 +644,38 @@
 
         if (act === 'toggle-paid') {
           item.paid = !item.paid;
-          saveData();
+          syncToGas('参加費ステータスを更新しました');
         } else if (act === 'toggle-contact') {
           item.contacted = !item.contacted;
-          saveData();
+          syncToGas('案内連絡ステータスを更新しました');
         } else if (act === 'up' && idx > 0) {
           runners.splice(idx - 1, 0, runners.splice(idx, 1)[0]);
-          saveData();
+          syncToGas('走順を更新しました');
         } else if (act === 'down' && idx < runners.length - 1) {
           runners.splice(idx + 1, 0, runners.splice(idx, 1)[0]);
-          saveData();
+          syncToGas('走順を更新しました');
         } else if (act === 'edit-note') {
           var next = prompt('メモ・希望を編集', item.note || '');
           if (next !== null) {
             item.note = next.trim();
-            saveData();
+            syncToGas('メモを更新しました');
           }
         } else if (act === 'delete') {
           if (confirm(item.name + ' さんをリストから削除しますか？')) {
             runners.splice(idx, 1);
-            saveData();
-            showToast('削除しました');
+            syncToGas('削除して同期しました');
           }
         }
+      });
+
+      // Header actions
+      document.getElementById('btn-refresh').addEventListener('click', function () {
+        fetchFromGas(false);
+        showToast('最新データを取得しました');
+      });
+
+      document.getElementById('btn-key').addEventListener('click', function () {
+        fetchFromGas(true);
       });
 
       // Copy roster text
@@ -606,8 +729,7 @@
             var parsed = JSON.parse(ev.target.result);
             if (Array.isArray(parsed)) {
               runners = parsed;
-              saveData();
-              showToast('データを復元しました');
+              syncToGas('バックアップを復元して同期しました');
             }
           } catch (err) {
             showToast('ファイルの読み込みに失敗しました');
@@ -616,8 +738,12 @@
         reader.readAsText(file);
       });
 
-      loadData();
+      loadCache();
       render();
+      fetchFromGas(false);
+      setInterval(function () {
+        if (!isSyncing) fetchFromGas(false);
+      }, 15000);
     })();
   </script>
 </body>

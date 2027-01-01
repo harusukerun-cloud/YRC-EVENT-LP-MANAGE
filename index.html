@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ADMIN | RUN YOUR COLOR. — YRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --ink: #111111;
+      --muted: #666666;
+      --line: #e5e5e5;
+      --line-dark: #111111;
+      --accent: #d91c2b;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 64px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Header */
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #111111;
+      color: #ffffff;
+      border-bottom: 2px solid var(--accent);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+    .brand-bar { width: 5px; height: 18px; background: var(--accent); }
+    .brand-tag {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      letter-spacing: 0.08em;
+    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #ffffff; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 0; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1.5px solid var(--line-dark);
+      margin-bottom: 28px;
+      background: #ffffff;
+    }
+    .kpi-card {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+    }
+    .kpi-card:last-child { border-right: none; }
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Section */
+    .panel {
+      border: 1px solid var(--line-dark);
+      background: #ffffff;
+      margin-bottom: 28px;
+    }
+    .panel-head {
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .panel-body { padding: 20px; }
+
+    /* Quick Import & Add Form */
+    .import-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .textarea { min-height: 112px; resize: vertical; }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--line-dark);
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .btn-sm.danger { color: var(--accent); border-color: var(--accent); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--line-dark);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .order-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .pill.paid { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+    .pill.unpaid { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .pill.done { background: #111111; color: #ffffff; }
+    .pill.todo { background: #f4f4f5; color: var(--muted); border-color: #e4e4e7; }
+
+    .note-text { font-size: 12px; color: var(--muted); max-width: 220px; }
+    .order-controls { display: inline-flex; gap: 4px; margin-left: 6px; }
+    .mini-arrow {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111111;
+      color: #ffffff;
+      border-left: 4px solid var(--accent);
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-card:nth-child(2) { border-right: none; }
+      .kpi-card:nth-child(1), .kpi-card:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .import-grid { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-bar"></span>
+        <span>RUN YOUR COLOR. / YRC</span>
+        <span class="brand-tag">ADMIN</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btn-export-csv">CSV出力</button>
+        <button type="button" class="btn-ghost" id="btn-export-json">バックアップ保存</button>
+        <button type="button" class="btn-ghost" id="btn-import-json">復元</button>
+        <input type="file" id="json-file-input" accept=".json" style="display:none;" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">ENTRY / 登録人数</div>
+        <div class="kpi-val" id="kpi-count">0 / 15</div>
+        <div class="kpi-sub accent" id="kpi-remain" style="color:#d91c2b;font-weight:700;">残り 15 枠</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FEE PAID / 参加費回収</div>
+        <div class="kpi-val" id="kpi-paid">0 / 0 名</div>
+        <div class="kpi-sub" id="kpi-amount">回収済 0円（単価 4,600円）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CONFIRMED / 連絡完了</div>
+        <div class="kpi-val" id="kpi-contact">0 / 0 名</div>
+        <div class="kpi-sub">集合案内・グループ招待</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">EVENT DATE / 本番まで</div>
+        <div class="kpi-val" id="kpi-days">-- DAYS</div>
+        <div class="kpi-sub">2027.02.07 SUN 11:00集合</div>
+      </div>
+    </div>
+
+    <!-- ADD / PARSE -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">01 / RUNNER ENTRY REGISTRATION（新規追加・LINE貼り付け取込）</div>
+      </div>
+      <div class="panel-body import-grid">
+        <div>
+          <label class="field-label" for="paste-box">LINEに届いたエントリー文をそのまま貼り付け</label>
+          <textarea class="textarea" id="paste-box" placeholder="【2/7 国立競技場リレーマラソン エントリー】&#10;お名前：山田 太郎&#10;ふりがな（呼び名）：たろう&#10;LINE ID：taro_run&#10;その他：よろしくお願いします！"></textarea>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button type="button" class="btn-accent" id="btn-parse">自動解析してリストに追加</button>
+            <button type="button" class="btn-sm" id="btn-clear-paste">クリア</button>
+          </div>
+        </div>
+
+        <form id="manual-form">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="m-name">お名前（必須）</label>
+              <input class="input" type="text" id="m-name" placeholder="例：酒井 陽亮" required />
+            </div>
+            <div>
+              <label class="field-label" for="m-kana">呼び名・ふりがな</label>
+              <input class="input" type="text" id="m-kana" placeholder="例：ようすけ" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="m-line">LINE ID / 備考</label>
+              <input class="input" type="text" id="m-line" placeholder="例：参加済み / ID" />
+            </div>
+            <div>
+              <label class="field-label" for="m-fee">参加費ステータス</label>
+              <select class="select" id="m-fee">
+                <option value="unpaid">未払い（4,600円）</option>
+                <option value="paid">支払い済</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label" for="m-note">意気込み・走順希望・運営メモ</label>
+            <input class="input" type="text" id="m-note" placeholder="例：1走希望 / 初心者枠" />
+          </div>
+          <button type="submit" class="btn-primary">手動でメンバーを追加</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ROSTER TABLE -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">02 / RUNNER ROSTER &amp; ORDER（走順・集金・連絡管理）</div>
+        <button type="button" class="btn-sm" id="btn-copy-roster">走順リストをテキストコピー</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>走順</th>
+              <th>お名前（呼び名）</th>
+              <th>LINE / 連絡先</th>
+              <th>参加費（4,600円）</th>
+              <th>案内連絡</th>
+              <th>メモ・希望</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="roster-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'yrc_20270207_runners_v1';
+      var MAX_RUNNERS = 15;
+      var FEE_PER_PERSON = 4600;
+
+      var runners = [];
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(function () { el.classList.remove('show'); }, 2400);
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          runners = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          runners = [];
+        }
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(runners));
+        render();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        var count = runners.length;
+        var remain = Math.max(0, MAX_RUNNERS - count);
+        var paidCount = runners.filter(function (r) { return r.paid; }).length;
+        var contactCount = runners.filter(function (r) { return r.contacted; }).length;
+
+        document.getElementById('kpi-count').textContent = count + ' / ' + MAX_RUNNERS;
+        document.getElementById('kpi-remain').textContent = remain === 0 ? '満員御礼（FULL）' : '残り ' + remain + ' 枠';
+        document.getElementById('kpi-paid').textContent = paidCount + ' / ' + count + ' 名';
+        document.getElementById('kpi-amount').textContent = '回収済 ' + (paidCount * FEE_PER_PERSON).toLocaleString() + '円';
+        document.getElementById('kpi-contact').textContent = contactCount + ' / ' + count + ' 名';
+
+        var eventDate = new Date('2027-02-07T11:00:00+09:00').getTime();
+        var days = Math.max(0, Math.ceil((eventDate - Date.now()) / 86400000));
+        document.getElementById('kpi-days').textContent = days + ' DAYS';
+
+        var tbody = document.getElementById('roster-body');
+        if (runners.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#666;padding:32px;">まだ登録メンバーがいません。上のフォームまたはLINE貼り付けから追加してください。</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = runners.map(function (r, idx) {
+          return '<tr>' +
+            '<td><span class="order-badge">' + (idx + 1) + '</span>' +
+              '<span class="order-controls">' +
+                '<button type="button" class="mini-arrow" data-act="up" data-idx="' + idx + '">↑</button>' +
+                '<button type="button" class="mini-arrow" data-act="down" data-idx="' + idx + '">↓</button>' +
+              '</span>' +
+            '</td>' +
+            '<td><strong>' + escapeHtml(r.name) + '</strong>' + (r.kana ? '<div style="font-size:11px;color:#666;">' + escapeHtml(r.kana) + '</div>' : '') + '</td>' +
+            '<td>' + escapeHtml(r.lineId || '—') + '</td>' +
+            '<td><span class="pill ' + (r.paid ? 'paid' : 'unpaid') + '" data-act="toggle-paid" data-idx="' + idx + '">' + (r.paid ? '支払い済' : '未払い') + '</span></td>' +
+            '<td><span class="pill ' + (r.contacted ? 'done' : 'todo') + '" data-act="toggle-contact" data-idx="' + idx + '">' + (r.contacted ? '連絡済' : '未連絡') + '</span></td>' +
+            '<td class="note-text">' + escapeHtml(r.note || '—') + '</td>' +
+            '<td><button type="button" class="btn-sm" data-act="edit-note" data-idx="' + idx + '">メモ</button> ' +
+                '<button type="button" class="btn-sm danger" data-act="delete" data-idx="' + idx + '">削除</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // Parse LINE message
+      document.getElementById('btn-parse').addEventListener('click', function () {
+        var text = document.getElementById('paste-box').value.trim();
+        if (!text) { showToast('テキストを貼り付けてください'); return; }
+
+        var nameMatch = text.match(/お名前[：:]\s*(.+)/);
+        var kanaMatch = text.match(/ふりがな[^：:]*[：:]\s*(.+)/);
+        var lineMatch = text.match(/LINE\s*ID[：:]\s*(.+)/i);
+        var noteMatch = text.match(/その他[：:]\s*([\s\S]+)/);
+
+        var name = nameMatch ? nameMatch[1].trim() : text.split('\n')[0].trim();
+        var kana = kanaMatch ? kanaMatch[1].trim() : '';
+        var lineId = lineMatch ? lineMatch[1].trim() : '';
+        var note = noteMatch ? noteMatch[1].trim().replace(/\n+/g, ' / ') : '';
+
+        runners.push({
+          id: Date.now(),
+          name: name,
+          kana: kana,
+          lineId: lineId,
+          paid: false,
+          contacted: false,
+          note: note
+        });
+        document.getElementById('paste-box').value = '';
+        saveData();
+        showToast(name + ' さんを追加しました');
+      });
+
+      document.getElementById('btn-clear-paste').addEventListener('click', function () {
+        document.getElementById('paste-box').value = '';
+      });
+
+      // Manual add
+      document.getElementById('manual-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('m-name').value.trim();
+        if (!name) return;
+        runners.push({
+          id: Date.now(),
+          name: name,
+          kana: document.getElementById('m-kana').value.trim(),
+          lineId: document.getElementById('m-line').value.trim(),
+          paid: document.getElementById('m-fee').value === 'paid',
+          contacted: false,
+          note: document.getElementById('m-note').value.trim()
+        });
+        e.target.reset();
+        saveData();
+        showToast(name + ' さんを追加しました');
+      });
+
+      // Table actions
+      document.getElementById('roster-body').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        var act = btn.getAttribute('data-act');
+        var idx = Number(btn.getAttribute('data-idx'));
+        var item = runners[idx];
+        if (!item) return;
+
+        if (act === 'toggle-paid') {
+          item.paid = !item.paid;
+          saveData();
+        } else if (act === 'toggle-contact') {
+          item.contacted = !item.contacted;
+          saveData();
+        } else if (act === 'up' && idx > 0) {
+          runners.splice(idx - 1, 0, runners.splice(idx, 1)[0]);
+          saveData();
+        } else if (act === 'down' && idx < runners.length - 1) {
+          runners.splice(idx + 1, 0, runners.splice(idx, 1)[0]);
+          saveData();
+        } else if (act === 'edit-note') {
+          var next = prompt('メモ・希望を編集', item.note || '');
+          if (next !== null) {
+            item.note = next.trim();
+            saveData();
+          }
+        } else if (act === 'delete') {
+          if (confirm(item.name + ' さんをリストから削除しますか？')) {
+            runners.splice(idx, 1);
+            saveData();
+            showToast('削除しました');
+          }
+        }
+      });
+
+      // Copy roster text
+      document.getElementById('btn-copy-roster').addEventListener('click', function () {
+        if (runners.length === 0) { showToast('リストが空です'); return; }
+        var lines = ['【2/7 国立競技場リレーマラソン 走順リスト（' + runners.length + '/15名）】'];
+        runners.forEach(function (r, i) {
+          lines.push((i + 1) + '走：' + r.name + (r.kana ? '（' + r.kana + '）' : '') + ' [' + (r.paid ? '済' : '未') + ']');
+        });
+        navigator.clipboard.writeText(lines.join('\n')).then(function () {
+          showToast('走順リストをコピーしました');
+        });
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        var rows = [['走順', 'お名前', '呼び名', 'LINE ID', '参加費', '案内連絡', 'メモ']];
+        runners.forEach(function (r, i) {
+          rows.push([i + 1, r.name, r.kana, r.lineId, r.paid ? '支払い済' : '未払い', r.contacted ? '連絡済' : '未連絡', r.note]);
+        });
+        var csv = '\uFEFF' + rows.map(function (row) {
+          return row.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'YRC_20270207_runners.csv';
+        a.click();
+      });
+
+      // Backup JSON
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(runners, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'YRC_20270207_backup.json';
+        a.click();
+        showToast('バックアップを保存しました');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', function () {
+        document.getElementById('json-file-input').click();
+      });
+
+      document.getElementById('json-file-input').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed)) {
+              runners = parsed;
+              saveData();
+              showToast('データを復元しました');
+            }
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      loadData();
+      render();
+    })();
+  </script>
+</body>
+</html>
